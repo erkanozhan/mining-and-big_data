@@ -29,3 +29,4 @@
   - [Ek not: Spark ve YARN ile Dağıtık Veri Madenciliği](/spark_ders_notu.md)
   - [Uygulama: Veri Ön İşleme](/uygulamalar/veri_on_isleme/README.md)
   - [Uygulama: Birliktelik Kuralları](/uygulamalar/birliktelik_kurallari/README.md)
+  - [Ek: Sanal Makinenin Hazırlanması](/uygulamalar/sanal_makine_kurulumu/README.md)

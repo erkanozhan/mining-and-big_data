@@ -54,7 +54,7 @@ Sıkça yapılan bir yanlış, "Spark çıktı, Hadoop öldü" demektir. Doğrus
 | Kaynak yönetimi | Hangi işin hangi makinede ne kadar bellek ve çekirdek kullanacağına karar vermek | **YARN** |
 | Hesaplama | Veriyi işlemek: SQL, makine öğrenmesi, akış işleme | **Spark** (ve karşılaştırma için MapReduce) |
 
-Ana notta Apache Mahout'u Hadoop üzerinde makine öğrenmesinin öncü kütüphanelerinden biri olarak tanımıştık (Bölüm 16.4). Mahout'un MapReduce üzerindeki algoritmaları, yinelemeli makine öğrenmesinin diske yazma maliyeti yüzünden zamanla terk edildi. Bugün aynı işi Spark'ın kendi makine öğrenmesi kütüphanesi **MLlib** yapar. 10. bölümde MLlib ile bir sınıflandırma modelini küme üzerinde eğiteceğiz.
+Spark'ın kendi makine öğrenmesi kütüphanesi **MLlib**'dir. 10. bölümde MLlib ile bir sınıflandırma modelini küme üzerinde eğiteceğiz.
 
 ---
 
@@ -184,139 +184,39 @@ Kurulumun hiçbir adımı yönetici (`sudo`) yetkisi gerektirmez. Bütün yazıl
 
 ### 5.2 İndirme ve Yerleştirme
 
-Yazılımlar yönetici makineye bir kez indirilir:
-
-```bash
-mkdir -p ~/bigdata/indirilen && cd ~/bigdata/indirilen
-# archive.apache.org eski sürümleri de kalıcı olarak saklar; dlcdn.apache.org yalnızca güncel sürümleri tutar
-wget https://archive.apache.org/dist/hadoop/common/hadoop-3.5.0/hadoop-3.5.0.tar.gz
-wget https://archive.apache.org/dist/spark/spark-4.1.3/spark-4.1.3-bin-hadoop3.tgz
-# İndirilen dosyanın bozulmadığını SHA-512 özetiyle doğrulamak iyi bir alışkanlıktır
-wget https://archive.apache.org/dist/hadoop/common/hadoop-3.5.0/hadoop-3.5.0.tar.gz.sha512
-sha512sum -c hadoop-3.5.0.tar.gz.sha512
-
-cd ~/bigdata
-tar xzf indirilen/hadoop-3.5.0.tar.gz
-tar xzf indirilen/spark-4.1.3-bin-hadoop3.tgz
-ln -s hadoop-3.5.0 hadoop                    # sürümden bağımsız kısa yol
-ln -s spark-4.1.3-bin-hadoop3 spark
-```
-
-Kısa yollar (`hadoop`, `spark`) sayesinde ileride yeni bir sürüme geçmek, yalnızca bağlantıyı değiştirmekten ibaret olur.
+Hadoop 3.5.0 ve Spark 4.1.3 yönetici makineye bir kez indirilir, `~/bigdata` klasörüne açılır ve sürümden bağımsız kısa yollar (`hadoop`, `spark`) verilir. Komutlar ana notun 18.1 ve 21.1 bölümlerindekiyle aynıdır.
 
 ### 5.3 Ortam Değişkenleri
 
-`~/bigdata/ortam.sh` dosyası bütün değişkenleri tek yerde toplar ve `~/.bashrc` içinden okunur:
-
-```bash
-export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
-export HADOOP_HOME=$HOME/bigdata/hadoop
-export HADOOP_CONF_DIR=$HADOOP_HOME/etc/hadoop
-export SPARK_HOME=$HOME/bigdata/spark
-export PYSPARK_PYTHON=$HOME/bigdata/venv/bin/python
-export PATH=$HOME/bigdata:$HADOOP_HOME/bin:$HADOOP_HOME/sbin:$SPARK_HOME/bin:$PATH
-```
-
-`HADOOP_CONF_DIR` özellikle önemlidir: Spark, HDFS'in ve YARN'ın nerede olduğunu bu klasördeki dosyalardan öğrenir.
+`~/bigdata/ortam.sh` dosyası ana notun 17.3 bölümündekiyle aynıdır. İki fark vardır: `PYSPARK_PYTHON`, her makinede aynı yolda kurulan Python sanal ortamını (`~/bigdata/venv/bin/python`, 5.6) gösterir ve `kume` betiği için `PATH`'e `~/bigdata` klasörü eklenir. `HADOOP_CONF_DIR` özellikle önemlidir: Spark, HDFS'in ve YARN'ın nerede olduğunu bu klasördeki dosyalardan öğrenir.
 
 ### 5.4 Hadoop Yapılandırması
 
-Hadoop'un yapılandırma dosyaları `$HADOOP_HOME/etc/hadoop` altındadır. Her dosya bir bileşenin "anayasası"dır.
+Hadoop'un yapılandırma dosyaları `$HADOOP_HOME/etc/hadoop` altındadır. Dosyaların tam içeriği [uygulama klasörünün kurulum ayrıntıları](uygulamalar/spark_yarn_kumesi/README.md#kurulum-ayrıntıları) bölümünde ve `yapilandirma/` klasöründedir. Burada kararlar ve gerekçeleri yer alır:
 
-**`hadoop-env.sh` (sonuna eklenenler).** Bütün Hadoop servisleri başlarken bu dosyayı okur. Burada iki zekice kısayol kullandık. Birincisi, her düğüm kendi IP adresini kendisi bulur. İkincisi, kendi kaynak payını IP'sine göre seçer. Böylece **tek bir yapılandırma bütün düğümlere aynen kopyalanabilir.**
-
-```bash
-export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
-export HADOOP_SSH_OPTS="-i $HOME/.ssh/id_lab -o BatchMode=yes"
-# Her düğüm kendini yerel ağ IP'siyle tanıtır
-export FX_IP=$(ip -4 -o addr show | grep -oE '192\.168\.1\.[0-9]+' | head -1)
-case "$FX_IP" in
-  192.168.1.10) export FX_NM_MB=8192 FX_NM_CORES=9 ;;   # Gigabyte
-  192.168.1.11) export FX_NM_MB=4096 FX_NM_CORES=5 ;;   # Mini
-  192.168.1.12) export FX_NM_MB=3072 FX_NM_CORES=3 ;;   # Vento
-esac
-```
-
-**`core-site.xml`: HDFS'in adresi.** Bütün istemciler `hdfs:///veri/...` gibi kısa yolları bu adrese göre çözer.
-
-```xml
-<property><name>fs.defaultFS</name><value>hdfs://192.168.1.10:9000</value></property>
-<property><name>hadoop.tmp.dir</name><value>/home/hduser/bigdata/veri/tmp</value></property>
-```
-
-**`hdfs-site.xml`: Kopya sayısı ve veri klasörleri.**
-
-```xml
-<property><name>dfs.replication</name><value>2</value></property>
-<property><name>dfs.namenode.name.dir</name><value>file:///home/hduser/bigdata/veri/namenode</value></property>
-<property><name>dfs.datanode.data.dir</name><value>file:///home/hduser/bigdata/veri/datanode</value></property>
-<!-- DNS lab makinelerinin adlarını çözmediği için IP ile kayda izin ver -->
-<property><name>dfs.namenode.datanode.registration.ip-hostname-check</name><value>false</value></property>
-```
-
-Kopya sayısını 3 yerine 2 seçtik. Üç düğümlü bir kümede 3 kopya, her bloğun her makinede olması demektir. Bu hem disk israfıdır hem de replikasyonun "veriyi farklı makinelere dağıtma" fikrini görünmez kılar. Yönetici makinede `~/bigdata/veri`, 1 TB'lık ayrı bir diske bağlantıdır. Diğer makinelerde sistem diskindedir.
-
-**`yarn-site.xml`: Kaynak yöneticisi.** `${env.FX_IP}` gibi ifadeler, değeri `hadoop-env.sh`'ta tanımlanan ortam değişkeninden alır.
-
-```xml
-<property><name>yarn.resourcemanager.hostname</name><value>192.168.1.10</value></property>
-<property><name>yarn.nodemanager.hostname</name><value>${env.FX_IP}</value></property>
-<property><name>yarn.nodemanager.resource.memory-mb</name><value>${env.FX_NM_MB}</value></property>
-<property><name>yarn.nodemanager.resource.cpu-vcores</name><value>${env.FX_NM_CORES}</value></property>
-<property><name>yarn.scheduler.minimum-allocation-mb</name><value>512</value></property>
-<property><name>yarn.nodemanager.vmem-check-enabled</name><value>false</value></property>
-<property><name>yarn.nodemanager.aux-services</name><value>mapreduce_shuffle</value></property>
-<property><name>yarn.log-aggregation-enable</name><value>true</value></property>
-```
-
-`vmem-check-enabled=false` satırı, Java'nın sanal bellek kullanımını gerçek kullanımından çok yüksek göstermesi yüzünden YARN'ın konteynerleri gereksiz yere sonlandırmasını önler. Bu, Hadoop kurulumlarının bilinen bir tuzağıdır.
-
-**`capacity-scheduler.xml`.** Yalnızca bir satır değişti: Çekirdekleri de saymak için `DominantResourceCalculator` (4.2'deki gerekçe).
-
-**`mapred-site.xml`** MapReduce işlerinin YARN üzerinde çalışacağını söyler. **`workers`** ise işçi düğümlerin listesidir (üç IP adresi).
+* **`hadoop-env.sh`: Tek yapılandırma, bütün düğümler.** Her düğüm başlarken kendi yerel ağ IP adresini bulur ve kaynak payını (bellek ve sanal çekirdek) bu adrese göre seçer. Böylece **tek bir yapılandırma bütün düğümlere aynen kopyalanabilir.** Servisler aynı dosyada tanımlanan `HADOOP_SSH_OPTS` ile `id_lab` anahtarını kullanır.
+* **`core-site.xml`:** HDFS'in adresi (`fs.defaultFS`) yönetici makinenin IP adresidir. Bütün istemciler `hdfs:///veri/...` gibi kısa yolları bu adrese göre çözer.
+* **`hdfs-site.xml`: Kopya sayısı 2.** Üç düğümlü bir kümede 3 kopya, her bloğun her makinede olması demektir. Bu hem disk israfıdır hem de replikasyonun "veriyi farklı makinelere dağıtma" fikrini görünmez kılar. DNS lab makinelerinin adlarını çözmediği için DataNode'ların IP adresiyle kaydolmasına da izin verildi.
+* **`yarn-site.xml`:** ResourceManager'ın adresi, her düğümün IP'si ve kaynak payı `hadoop-env.sh`'ta tanımlanan ortam değişkenlerinden okunur. En küçük ayırma birimi 512 MB'tır. `vmem-check-enabled=false` satırı, Java'nın sanal bellek kullanımını gerçek kullanımından çok yüksek göstermesi yüzünden YARN'ın konteynerleri gereksiz yere sonlandırmasını önler. Bu, Hadoop kurulumlarının bilinen bir tuzağıdır.
+* **`capacity-scheduler.xml`:** Çekirdekleri de saymak için `DominantResourceCalculator` seçildi (4.2'deki gerekçe).
+* **`mapred-site.xml`** MapReduce işlerinin YARN üzerinde çalışacağını söyler. **`workers`** ise işçi düğümlerin listesidir (üç IP adresi).
 
 ### 5.5 Spark Yapılandırması
 
-Spark'ı YARN'a bağlamak için ayrı bir sunucu kurmak gerekmez. Spark, `HADOOP_CONF_DIR`'deki dosyalardan ResourceManager'ın yerini öğrenir. `$SPARK_HOME/conf/spark-defaults.conf`:
+Spark'ı YARN'a bağlamak için ayrı bir sunucu kurmak gerekmez. Spark, `HADOOP_CONF_DIR`'deki dosyalardan ResourceManager'ın yerini öğrenir. `$SPARK_HOME/conf/spark-defaults.conf` dosyasındaki kararlar şunlardır (tam içerik uygulama klasöründe):
 
-```properties
-spark.master                      yarn
-spark.submit.deployMode           client
-spark.yarn.archive                hdfs:///spark/spark-jars.zip
-spark.executor.cores              2
-spark.executor.memory             1g
-spark.executor.instances          7
-spark.eventLog.enabled            true
-spark.eventLog.dir                hdfs:///spark-logs
-spark.history.fs.logDirectory     hdfs:///spark-logs
-spark.yarn.historyServer.address  192.168.1.10:18080
-```
-
-* `spark.yarn.archive`: Spark'ın ~400 MB'lık kütüphaneleri her uygulamada yeniden yüklenmesin diye bir kez HDFS'e konur: `cd $SPARK_HOME/jars && zip -q -0 /tmp/spark-jars.zip *.jar && hdfs dfs -put /tmp/spark-jars.zip /spark/`.
-* `executor.instances 7`: 3.'teki hesapla her executor YARN'da 1536 MB tutar. Gigabyte'a 4, Mini'ye 2, Vento'ya 1 executor sığar. Varsayılan ayar "kümenin tamamını kullan" demektir.
-* `eventLog`: Biten uygulamaların kaydı HDFS'e yazılır. Böylece uygulama bittikten sonra da Spark arayüzündeki ayrıntılar History Server'dan incelenebilir.
+* `spark.master yarn` ve `spark.submit.deployMode client`: Uygulamalar YARN üzerinde, driver ise komutu yazdığımız makinede çalışır (3. bölüm).
+* `spark.yarn.archive`: Spark'ın ~400 MB'lık kütüphaneleri her uygulamada yeniden yüklenmesin diye bir kez HDFS'e konur.
+* `spark.executor.instances 7` (her biri 2 çekirdek ve 1 GB): 3.'teki hesapla her executor YARN'da 1536 MB tutar. Gigabyte'a 4, Mini'ye 2, Vento'ya 1 executor sığar. Varsayılan ayar "kümenin tamamını kullan" demektir.
+* `spark.eventLog`: Biten uygulamaların kaydı HDFS'e yazılır. Böylece uygulama bittikten sonra da Spark arayüzündeki ayrıntılar History Server'dan incelenebilir.
 
 `spark-env.sh` dosyasında Spark'a hangi ağ adresini kullanacağını da söyledik (`SPARK_LOCAL_IP`). Bir makinede VPN gibi başka ağ arabirimleri de olabilir. Spark yanlış arabirimi seçerse executor'lar driver'a ulaşamaz.
 
 ### 5.6 Diğer Düğümlere Dağıtma ve Python Ortamı
 
-Yönetici makinede hazırlanan klasör, diğer makinelere `rsync` ile aynen kopyalanır:
+Yönetici makinede hazırlanan `~/bigdata` klasörü, veri ve indirme klasörleri hariç diğer makinelere `rsync` ile aynen kopyalanır. Her makinede aynı yolda bir Python sanal ortamı kurulur (`~/bigdata/venv`, NumPy ve pandas); executor'lar Python kodunu bu ortamla çalıştırır. `python3-venv` paketi kurulu olmayan ve `sudo` yetkisi bulunmayan makinelerde ortam, kullanıcının ev dizinine kurulan `uv` aracıyla oluşturulabilir (5.9). Komutlar uygulama klasöründedir.
 
-```bash
-for h in 192.168.1.11 192.168.1.12; do
-    rsync -a --exclude veri --exclude indirilen --exclude venv ~/bigdata/ $h:bigdata/
-done
-```
-
-Her makinede aynı yolda bir Python sanal ortamı kurulur (`~/bigdata/venv`, NumPy ve pandas). Executor'lar Python kodunu bu ortamla çalıştırır. `python3-venv` paketi kurulu olmayan ve `sudo` yetkisi bulunmayan makinelerde ortam, kullanıcının ev dizinine kurulan `uv` aracıyla oluşturulabilir (5.9):
-
-```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh                            # uv'yi ~/.local/bin altına kurar
-uv venv --python 3.12 ~/bigdata/venv
-uv pip install --python ~/bigdata/venv/bin/python "numpy<2.3" "pandas<2.3"
-```
-
-Sürüm sınırlarının sebebi şudur: Vento'nun işlemcisi SSE4.2 komut setini desteklemediği için NumPy'ın 2.3 ve sonraki sürümleri orada çalışmaz. **Kümedeki bütün makinelerde aynı sürümleri kullanmak gerektiğinden en zayıf makine sürüm sınırını belirler:** `numpy<2.3`, `pandas<2.3`.
+Vento'nun işlemcisi SSE4.2 komut setini desteklemediği için NumPy'ın 2.3 ve sonraki sürümleri orada çalışmaz. **Kümedeki bütün makinelerde aynı sürümleri kullanmak gerektiğinden en zayıf makine sürüm sınırını belirler:** `numpy<2.3`, `pandas<2.3`.
 
 ### 5.7 Güvenlik Duvarı
 

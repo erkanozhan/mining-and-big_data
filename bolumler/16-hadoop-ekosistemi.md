@@ -10,13 +10,7 @@ Bu araçları bir kütüphane benzetmesiyle düşünebiliriz. Hadoop milyonlarca
 
 Hive gerçek zamanlı bir veritabanı değildir. OLTP işlemlerinden çok OLAP için tasarlanmıştır (Bölüm 5.1): "Bir satırı silip hemen güncelleyeyim" yerine "son 10 yılın satış verisini analiz edeyim" türünden senaryolara uygundur. Verinin şeması, veri yazılırken değil okunurken uygulanır (**schema-on-read**, Bölüm 5.4); bu da esneklik sağlar.
 
-**Metastore.** Hive'da verinin kendisi HDFS'te durur. Tablo adları, sütun tipleri ve her tablonun HDFS'teki yeri gibi **meta veriler** ise ilişkisel bir veritabanında, **metastore** adı verilen katalogda tutulur. Bir sorgu geldiğinde Hive önce metastore'a "bu tablo nerede, sütunları neler?" diye sorar, aldığı cevaba göre veriyi HDFS'ten okur. Metastore üç biçimde kurulabilir:
-
-| Kurulum | Meta veri nerede? | Kullanım |
-|---|---|---|
-| **Gömülü (embedded)** | Hive ile aynı süreçte çalışan Apache Derby veritabanında | Varsayılan; aynı anda yalnızca tek bir oturum bağlanabilir. Öğrenme ve deneme için uygundur. |
-| **Yerel (local)** | MySQL veya PostgreSQL gibi ayrı bir veritabanında; metastore servisi yine Hive süreci içinde çalışır | Birden çok kullanıcı aynı anda çalışabilir. Bağlantı bilgileri `hive-site.xml` dosyasında tanımlanır. |
-| **Uzak (remote)** | Ayrı bir veritabanında; metastore ayrı bir servis olarak çalışır | İstemciler (Hive, Spark vb.) metastore servisine ağ üzerinden bağlanır (varsayılan port 9083). Kurumsal kümelerde tercih edilir. |
+**Metastore.** Hive'da verinin kendisi HDFS'te durur. Tablo adları, sütun tipleri ve her tablonun HDFS'teki yeri gibi **meta veriler** ise ilişkisel bir veritabanında, **metastore** adı verilen katalogda tutulur. Bir sorgu geldiğinde Hive önce metastore'a "bu tablo nerede, sütunları neler?" diye sorar, aldığı cevaba göre veriyi HDFS'ten okur. Varsayılan kurulumda metastore, Hive ile aynı süreçte çalışan gömülü bir Apache Derby veritabanıdır ve aynı anda yalnızca tek bir oturum bağlanabilir. Kurumsal kümelerde ise MySQL veya PostgreSQL gibi ayrı bir veritabanında, ayrı bir servis olarak çalışır.
 
 ## 16.2 Apache Pig: Veri Akışı Dili
 
@@ -52,12 +46,9 @@ HBase, kullanıcı profilleri, sensör zaman serileri veya mesajlaşma kayıtlar
 
 ## 16.7 Bileşenler Nasıl Birlikte Çalışır?
 
-Bu araçlar birbirinden bağımsız adalar değildir. Hepsi aynı dosya sistemini (HDFS) ve aynı kaynak yöneticisini (YARN) paylaşır ve birbirlerinin yapılandırma dosyalarını okuyarak haberleşir.
+Bu araçlar birbirinden bağımsız adalar değildir. Hepsi aynı dosya sistemini (HDFS) ve aynı kaynak yöneticisini (YARN) paylaşır ve birbirlerinin yapılandırma dosyalarını okuyarak haberleşir. Spark ve Hive, HDFS'in ve YARN'ın nerede olduğunu `$HADOOP_HOME/etc/hadoop` altındaki XML dosyalarından öğrenir; bunun için `HADOOP_CONF_DIR` değişkeninin bu klasörü göstermesi yeterlidir (Bölüm 17.3 ve 18.2).
 
-* **Ortam değişkenleri:** İşletim sisteminin `hdfs`, `spark-submit` gibi komutları bulabilmesi için `JAVA_HOME`, `HADOOP_HOME`, `SPARK_HOME` gibi değişkenlerin ve `PATH`'in tanımlanması gerekir (Bölüm 17.3).
-* **Yapılandırma dosyaları:** Hadoop'un davranışı `$HADOOP_HOME/etc/hadoop` altındaki XML dosyalarıyla belirlenir: `core-site.xml` (varsayılan dosya sistemi, yani NameNode'un adresi), `hdfs-site.xml` (kopya sayısı, veri klasörleri), `yarn-site.xml` (ResourceManager'ın adresi, düğüm kaynakları) ve `mapred-site.xml` (MapReduce'un YARN üzerinde çalışması). Spark ve Hive, HDFS'in ve YARN'ın nerede olduğunu bu dosyalardan öğrenir; bunun için `HADOOP_CONF_DIR` değişkeninin bu klasörü göstermesi yeterlidir.
-* **Spark ve YARN:** Bir Spark uygulaması `spark-submit` ile başlatıldığında YARN'dan kaynak ister. Uygulamanın planını yapan sürece **driver (sürücü)**, işçi makinelerde görevleri yürüten süreçlere **executor (yürütücü)** denir. `--num-executors` ve `--executor-memory` gibi parametreler hem işin hızını hem de kümenin diğer işlere bırakacağı kaynağı belirler: Kümenin kapasitesinden fazla kaynak istenirse iş kuyrukta bekler, gereğinden az istenirse kaynaklar boşa kalır.
-* **Spark ve Hive:** Spark, Hive tablolarını doğrudan okuyabilir. Bunun için `hive-site.xml` dosyası Spark'ın `conf` klasörüne kopyalanır ve Spark oturumu Hive desteğiyle (`enableHiveSupport()`) başlatılır. Böylece Hive'ın kataloğundaki tablolar Spark SQL ile, Spark'ın hızından yararlanılarak sorgulanabilir.
+Bir Spark uygulaması `spark-submit` ile başlatıldığında YARN'dan kaynak ister. Uygulamanın planını yapan sürece **driver (sürücü)**, işçi makinelerde görevleri yürüten süreçlere **executor (yürütücü)** denir. İstenen executor sayısı ve belleği, hem işin hızını hem de kümenin diğer işlere bırakacağı kaynağı belirler. Spark, Hive tablolarını da doğrudan okuyabilir; böylece Hive'ın kataloğundaki tablolar Spark SQL ile sorgulanabilir.
 
 ---
 

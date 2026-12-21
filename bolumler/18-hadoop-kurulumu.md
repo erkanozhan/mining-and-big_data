@@ -134,64 +134,20 @@ Bir servis başlamıyorsa ilk bakılacak yer, `$HADOOP_HOME/logs` klasöründeki
 | `rcmd: socket: Permission denied` | Sistemde `pdsh` kurulu; Hadoop betikleri SSH yerine pdsh kullanır, pdsh'ın varsayılan bağlantı türü ise `rsh`'tır | `ortam.sh` dosyasına `export PDSH_RCMD_TYPE=ssh` eklemek veya `pdsh`'ı kaldırmak |
 | `JAVA_HOME is not set` | `hadoop-env.sh` içinde Java yolu yok | Bölüm 18.2'deki `export JAVA_HOME=...` satırı |
 | DataNode başlamıyor; günlükte `Incompatible clusterIDs` | NameNode yeniden biçimlendirilmiş, DataNode klasöründe eski kümenin kimliği kalmış | Servisleri durdurup `~/bigdata/veri/datanode` klasörünü boşaltmak, sonra yeniden başlatmak (içindeki veri silinir) |
-| İşçi makinedeki DataNode yöneticiye bağlanamıyor | Güvenlik duvarı portları engelliyor | Aşağıdaki güvenlik duvarı kuralları |
-
-**Güvenlik duvarı.** Tek makinede servisler birbirine `localhost` üzerinden bağlandığı için güvenlik duvarı sorun çıkarmaz. Çok makineli kümede ise Hadoop servisleri birbirleriyle çok sayıda porttan konuşur: NameNode 9000 (RPC) ve 9870 (web), DataNode 9866 (veri aktarımı), 9867 (IPC) ve 9864 (web), SecondaryNameNode 9868, ResourceManager 8030–8033 ve 8088 (web), NodeManager 8040 ve 8042 (web), MapReduce shuffle 13562, JobHistory 10020 ve 19888. Ayrıca NodeManager'ların ve ApplicationMaster'ların kullandığı bazı portlar her çalıştırmada rastgele seçilir. Bu yüzden portları tek tek açmak yerine, `ufw` etkinse her makinede **yalnızca küme üyelerinden** gelen bağlantılara izin verilir:
-
-```bash
-sudo ufw status                                         # etkin mi, hangi kurallar var?
-sudo ufw allow from 192.168.1.10 comment "hadoop kume"  # her makinede, diğer her küme üyesi için tekrarlanır
-sudo ufw allow from 192.168.1.11 comment "hadoop kume"
-```
-
-Güvenlik duvarını kapatmak veya bütün portları herkese açmak, ağdaki herkesin HDFS'e erişebilmesi demektir; bu yüzden önerilmez.
+| İşçi makinedeki DataNode yöneticiye bağlanamıyor | Güvenlik duvarı portları engelliyor | Küme üyelerine izin vermek (Bölüm 18.5) |
 
 ## 18.5 Çok Düğümlü Kümeye Geçiş
 
-Tek makinede çalışan kurulum, birkaç ek adımla iki veya daha fazla makineli bir kümeye dönüştürülebilir. Aşağıda bir yönetici (`master-node`, 192.168.1.10) ve bir işçi (`worker-node`, 192.168.1.11) makine örnek alınmıştır. Üç makineli gerçek laboratuvar kümesinin bütün dosyaları ve karşılaşılan sorunlar ek notta ayrıntılı olarak anlatılmıştır: [Kurulum: Adım Adım](../spark_ders_notu.md#5-kurulum-adım-adım).
+Tek makinede çalışan kurulum, birkaç ek adımla iki veya daha fazla makineli bir kümeye dönüştürülebilir. Tek makineli kurulumdan farkları şunlardır:
 
-1. **İşçi makinenin hazırlanması:** İşçi makinede de Bölüm 17.1 ve 17.2'deki adımlar uygulanır: aynı kullanıcı adı (`hduser`), aynı Java sürümü ve `openssh-server`. Hadoop'un başlatma betikleri diğer makinelerde aynı yolları aradığı için klasör düzeni de aynı olmalıdır.
-2. **Ad çözümleme:** Her makinenin `/etc/hosts` dosyasına bütün küme üyeleri eklenir. Ubuntu, makinenin kendi adını `127.0.1.1` adresine bağlayan bir satır ekler; bu satır kaldırılmalı veya makine adı gerçek IP adresine bağlanmalıdır. Aksi hâlde servis kendini geri döngü adresiyle tanıtır ve diğer makineler ona ulaşamaz.
+* **Aynı ortam:** Her makinede aynı kullanıcı adı (`hduser`), aynı Java sürümü ve aynı klasör düzeni bulunur. Hadoop'un başlatma betikleri diğer makinelerde aynı yolları arar.
+* **Ad çözümleme:** Her makinenin `/etc/hosts` dosyasına bütün küme üyeleri eklenir. Ubuntu'nun makine adını `127.0.1.1` (geri döngü) adresine bağlayan satırı kaldırılır; aksi hâlde servis kendini bu adresle tanıtır ve diğer makineler ona ulaşamaz.
+* **Parolasız SSH:** Yönetici makineden her işçi makineye parolasız SSH bağlantısı kurulur (`ssh-copy-id`).
+* **Yapılandırma:** `fs.defaultFS` ve `yarn.resourcemanager.hostname` yönetici makinenin adını gösterir. `workers` dosyasına işçi makineler yazılır ve `dfs.replication` artırılabilir.
+* **Dağıtma ve başlatma:** `~/bigdata` klasörü işçi makinelere `rsync` ile kopyalanır. NameNode yönetici makinede yeniden biçimlendirilir ve servisler yalnızca yönetici makineden başlatılır.
+* **Güvenlik duvarı:** Hadoop servisleri çok sayıda port kullanır ve bunların bir kısmı her çalıştırmada rastgele seçilir. Bu yüzden portları tek tek açmak yerine, her makinede yalnızca küme üyelerinden gelen bağlantılara izin verilir. Güvenlik duvarını tümüyle kapatmak, ağdaki herkesin HDFS'e erişebilmesi demektir; bu yüzden önerilmez.
 
-   ```text
-   192.168.1.10   master-node
-   192.168.1.11   worker-node
-   ```
-
-3. **Yöneticiden işçiye parolasız SSH:** Yöneticinin açık anahtarı işçinin `authorized_keys` dosyasına eklenir ve bağlantı denenir:
-
-   ```bash
-   ssh-copy-id -i ~/.ssh/id_ed25519.pub hduser@worker-node
-   ssh worker-node hostname            # parola sormadan "worker-node" yazmalıdır
-   ```
-
-4. **Yapılandırma değişiklikleri (yöneticide):**
-   * `core-site.xml`: `fs.defaultFS` değeri `hdfs://master-node:9000` olur.
-   * `yarn-site.xml`: ResourceManager'ın adresi eklenir: `<property><name>yarn.resourcemanager.hostname</name><value>master-node</value></property>`.
-   * `hdfs-site.xml`: Artık iki DataNode olduğu için `dfs.replication` değeri 2 yapılabilir.
-   * `workers` dosyası: DataNode ve NodeManager çalışacak makinelerin listesidir. `localhost` satırı silinir; yönetici de işçi olarak çalışacaksa her iki ad yazılır:
-
-     ```text
-     master-node
-     worker-node
-     ```
-
-5. **Dağıtma:** Yönetici makinedeki `~/bigdata` klasörü, veri ve indirme klasörleri hariç işçiye kopyalanır; `ortam.sh` da işçinin `.bashrc` dosyasına bağlanır:
-
-   ```bash
-   rsync -a --exclude veri --exclude indirilen ~/bigdata/ worker-node:bigdata/
-   ssh worker-node 'mkdir -p ~/bigdata/veri && echo ". \$HOME/bigdata/ortam.sh" >> ~/.bashrc'
-   ```
-
-6. **Başlatma ve doğrulama:** Tek makineli kurulumda biçimlendirilmiş bir NameNode varsa, servisler durdurulup yöneticinin `~/bigdata/veri` klasörü boşaltılır ve NameNode yönetici makinede bir kez yeniden biçimlendirilir. Ardından servisler **yalnızca yönetici makineden** başlatılır; betikler `workers` dosyasındaki makinelere SSH ile bağlanarak ilgili servisleri orada başlatır:
-
-   ```bash
-   hdfs namenode -format              # yalnızca ilk kurulumda, yalnızca yöneticide
-   start-dfs.sh
-   start-yarn.sh
-   hdfs dfsadmin -report | grep "Live datanodes"     # Live datanodes (2) görülmelidir
-   yarn node -list                                    # iki NodeManager RUNNING olmalıdır
-   ```
+Üç makineli laboratuvar kümesinin bütün komutları, yapılandırma dosyaları ve karşılaşılan sorunlar ek notta adım adım anlatılmıştır: [Kurulum: Adım Adım](../spark_ders_notu.md#5-kurulum-adım-adım).
 
 ---
 

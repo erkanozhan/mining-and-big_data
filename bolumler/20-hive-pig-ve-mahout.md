@@ -131,24 +131,9 @@ Mahout'un en bilinen kullanım alanı **öneri sistemleridir (recommendation eng
 2,103,4.5
 ```
 
-| Satır | Anlamı |
-|---|---|
-| `1,101,5.0` | 1 numaralı kullanıcı 101 numaralı filme 5 puan verdi |
-| `1,102,3.0` | 1 numaralı kullanıcı 102 numaralı filme 3 puan verdi |
-| `2,101,5.0` | 2 numaralı kullanıcı 101 numaralı filme 5 puan verdi |
-| `2,103,4.5` | 2 numaralı kullanıcı 103 numaralı filme 4.5 puan verdi |
+Örneğin ilk satır, 1 numaralı kullanıcının 101 numaralı filme 5 puan verdiğini söyler. Dosya HDFS'e yüklendikten sonra Mahout'un `recommenditembased` komutuyla öneri işi başlatılır.
 
-Dosya HDFS'e yüklendikten sonra öğe tabanlı öneri işi şöyle başlatılır:
-
-```bash
-hdfs dfs -put film_puanlari.txt /user/hduser/
-mahout recommenditembased \
-    --input /user/hduser/film_puanlari.txt \
-    --output /user/hduser/oneriler \
-    --similarityClassname SIMILARITY_COOCCURRENCE
-```
-
-`recommenditembased`, **öğe tabanlı (item-based)** bir öneri algoritmasıdır; kullanıcıları değil, **öğeleri** birbiriyle karşılaştırır:
+Bu komut **öğe tabanlı (item-based)** bir öneri algoritması çalıştırır; kullanıcıları değil, **öğeleri** birbiriyle karşılaştırır:
 
 1. **Öğe benzerliklerini hesaplar:** Aynı kullanıcılar tarafından birlikte puanlanan öğeler birbirine benzer sayılır. Örnekte 2 numaralı kullanıcı hem 101'i hem 103'ü puanlamıştır; bu yüzden 101 ile 103 numaralı filmler arasında bir benzerlik oluşur. Bu küçük örnekte benzerlik ölçüsü olarak birlikte görülme sayısı (`SIMILARITY_COOCCURRENCE`) seçilmiştir; Pearson korelasyonu gibi ölçüler, iki öğeyi birlikte puanlayan en az iki kullanıcı olmadan hesaplanamaz.
 2. **Önerileri üretir:** 1 numaralı kullanıcı 101 numaralı filmi beğenmiştir (5 puan) ve 103 numaralı filmi henüz puanlamamıştır. 103, 101'e benzediği için 1 numaralı kullanıcıya 103 önerilir.
