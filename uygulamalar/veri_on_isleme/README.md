@@ -820,14 +820,14 @@ pd.cut(df["yas"], bins=[17, 29, 49, 100],        # alan bilgisiyle
        labels=["Genç", "Orta yaş", "Olgun"])
 ```
 
-**Kod ne yapıyor?** Üç satır, yaşı üç farklı ölçütle "kovalara" böler. `pd.cut(..., bins=4)` en küçük ile en büyük yaş arasını **eşit uzunlukta** dört aralığa ayırır. `pd.qcut(..., q=4)` ise sınırları çeyrekliklere (Q1, medyan, Q3) yerleştirir, böylece her kovaya **yaklaşık eşit sayıda** müşteri düşer. Üçüncü satırda sınırları alan bilgisine göre biz veririz. Bu sınırlar `(17, 29]` biçimindeki aralıklardır: Soldaki yuvarlak parantez "dahil değil", sağdaki köşeli parantez "dahil" demektir. İlk sınırı 18 yerine 17 yazmamızın nedeni budur: 18 yaşındaki bir müşterinin "Genç" kovasına girmesini isteriz.
+**Kod ne yapıyor?** Üç satır, yaşı üç farklı ölçütle bölmelere ayırır. `pd.cut(..., bins=4)` en küçük ile en büyük yaş arasını **eşit uzunlukta** dört aralığa ayırır. `pd.qcut(..., q=4)` ise sınırları çeyrekliklere (Q1, medyan, Q3) yerleştirir, böylece her kovaya **yaklaşık eşit sayıda** müşteri düşer. Üçüncü satırda sınırları alan bilgisine göre biz veririz. Bu sınırlar `(17, 29]` biçimindeki aralıklardır: Soldaki yuvarlak parantez "dahil değil", sağdaki köşeli parantez "dahil" demektir. İlk sınırı 18 yerine 17 yazmamızın nedeni budur: 18 yaşındaki bir müşterinin "Genç" kovasına girmesini isteriz.
 
-**Neden ayrıklaştırıyoruz?** Sürekli bir niteliği aralıklara bölmek bilgi kaybıdır (35 ile 48 yaş aynı kovaya düşebilir). Buna karşılık üç fayda sağlar: Küçük ölçüm hatalarını ve gürültüyü yutar, sonuçları "Orta yaş müşteriler daha çok yanıt veriyor" gibi **yorumlanabilir** kılar ve yalnızca kategorik veriyle çalışan algoritmaları (ör. birliktelik kuralları için Apriori) mümkün kılar. Hangi yöntemin seçileceği amaca bağlıdır: Eşit genişlik basittir ama çarpık veride kovaları dengesizleştirir; eşit frekans dengeli kovalar üretir ama sınırları "33.5 yaş" gibi anlamsız olabilir; alan bilgisine dayalı sınırlar ise en yorumlanabilir olanıdır. Raporlama ve sunum için genellikle bu üçüncü yol tercih edilir. (Bu uygulamada model tablosuna yaşın kendisini koyuyoruz; kovalar karşılaştırma amaçlıdır.)
+**Neden ayrıklaştırıyoruz?** Sürekli bir niteliği aralıklara bölmek bilgi kaybıdır (35 ile 48 yaş aynı bölmeye düşebilir). Buna karşılık üç fayda sağlar: Küçük ölçüm hatalarını ve gürültüyü yutar, sonuçları "Orta yaş müşteriler daha çok yanıt veriyor" gibi **yorumlanabilir** kılar ve yalnızca kategorik veriyle çalışan algoritmaları (ör. birliktelik kuralları için Apriori) mümkün kılar. Hangi yöntemin seçileceği amaca bağlıdır: Eşit genişlik basittir ama çarpık veride kovaları dengesizleştirir; eşit frekans dengeli kovalar üretir ama sınırları "33.5 yaş" gibi anlamsız olabilir; alan bilgisine dayalı sınırlar ise en yorumlanabilir olanıdır. Raporlama ve sunum için genellikle bu üçüncü yol tercih edilir. (Bu uygulamada model tablosuna yaşın kendisini koyuyoruz; kovalar karşılaştırma amaçlıdır.)
 
 ![Ayrıklaştırma](ciktilar/python/09_ayriklastirma.png)
 
-* **Eşit genişlik:** Her aralık 13.5 yıl genişliğinde, ama kovalardaki müşteri sayısı çok dengesiz (135'e karşı 17).
-* **Eşit frekans:** Aralık genişlikleri farklı (32–39 yalnızca 7 yıl, 47–72 ise 25 yıl), ama her kovada benzer sayıda müşteri var. Kovalar tam eşit değil, çünkü 31 müşterinin yaşı tam 39. Bunların çoğu Adım 5.7'de medyanla doldurulanlar. Aynı değer iki farklı kovaya bölünemez. Doldurma kararlarının sonraki adımları nasıl etkilediğine güzel bir örnek!
+* **Eşit genişlik:** Her aralık 13.5 yıl genişliğinde, ama bölmelerdeki müşteri sayısı çok dengesiz (135'e karşı 17).
+* **Eşit frekans:** Aralık genişlikleri farklı (32–39 yalnızca 7 yıl, 47–72 ise 25 yıl), ama her bölmede benzer sayıda müşteri var. Bölmeler tam eşit değil, çünkü 31 müşterinin yaşı tam 39. Bunların çoğu Adım 5.7'de medyanla doldurulanlar. Aynı değer iki farklı kovaya bölünemez. Doldurma kararlarının sonraki adımları nasıl etkilediğine güzel bir örnek!
 
 ### 6.5 Kategorik nitelikleri kodlama
 
@@ -973,8 +973,8 @@ Farklı şehir yazımı                       33           6
 | Baskılama | `s.clip(alt, ust)` | `pmin(pmax(s, alt), ust)` |
 | Eksikleri doldurma | `s.fillna(d)` | `replace_na(s, d)` |
 | k-NN ile doldurma | `sklearn.impute.KNNImputer` | `VIM::kNN` |
-| Eşit genişlikli kovalar | `pd.cut(s, bins=4)` | `cut(s, breaks = 4)` |
-| Eşit frekanslı kovalar | `pd.qcut(s, q=4)` | `cut(s, quantile(s, 0:4/4), include.lowest = TRUE)` |
+| Eşit genişlikli bölmeler | `pd.cut(s, bins=4)` | `cut(s, breaks = 4)` |
+| Eşit frekanslı bölmeler | `pd.qcut(s, q=4)` | `cut(s, quantile(s, 0:4/4), include.lowest = TRUE)` |
 | One-hot kodlama | `pd.get_dummies(s)` | `model.matrix(~ s - 1)` veya döngü |
 | PCA | `sklearn.decomposition.PCA` | `prcomp()` |
 | Tabakalı örnekleme | `df.groupby(y).sample(frac=.3)` | `group_by(y) \|> slice_sample(prop = .3)` |
@@ -1003,7 +1003,7 @@ R sürümünün grafikleri `ciktilar/r/` klasöründedir. Aynı bilgiyi ggplot2'
 2. **Sıralamanın etkisi.** Adım 2.4'ü (mükerrer kayıtlar) Adım 2.2'den (standardizasyon) önceye taşıyın. Kaç birebir kopya bulunuyor? Anahtar bazlı (`musteri_id`) tekilleştirme olmasaydı veride kaç kopya kalırdı? Anahtar sütunu olmayan bir veri setinde bu durum neden daha tehlikelidir?
 3. **Maskeleme.** Adım 2.5'teki gelir kuralını kaldırın. Adım 4'te IQR ve z-skor kaç aykırı buluyor? IQR neden daha az etkileniyor?
 4. **Aykırı değer kararı.** Gelirdeki aykırıları baskılamak yerine silin. Kaç satır kaybediyorsunuz? Doldurma yöntemlerinin karşılaştırma tablosu nasıl değişiyor?
-5. **Doldurma yöntemi.** Seçilen yöntemi "Eğitim grubunun medyanı" yerine k-NN yapın. Eşit frekanslı yaş kovaları neden değişmiyor da gelir dağılımı değişiyor?
+5. **Doldurma yöntemi.** Seçilen yöntemi "Eğitim grubunun medyanı" yerine k-NN yapın. Eşit frekanslı yaş bölmeleri neden değişmiyor da gelir dağılımı değişiyor?
 6. **Veri sızıntısını önleyin.** Python sürümünde veriyi en başta `train_test_split(..., stratify=...)` ile %70 eğitim / %30 test olarak ayırın. Medyan, IQR sınırı, ortalama ve standart sapmayı yalnızca eğitim kümesinden hesaplayıp test kümesine uygulayın. İpucu: Ders notundaki `ColumnTransformer` + `Pipeline` örneği.
 7. **Bir adım ileri.** `musteriler_model.csv` üzerinde bir karar ağacı (Bölüm 7.2) eğitin ve `kampanya_yanit`'ı tahmin edin. Aynı modeli ham veriye uygulamayı deneyin. Neler oluyor?
 
