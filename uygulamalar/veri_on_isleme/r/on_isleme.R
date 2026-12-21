@@ -1,5 +1,6 @@
 # =============================================================================
 # Veri Ön İşleme Uygulaması — R (tidyverse) sürümü
+# Surum: v2 | Tarih: 2026-12-21 21:42:59 UTC+3
 #
 # Kirli bir müşteri veri setini ve ikinci bir kaynaktan gelen sipariş verisini
 # uçtan uca temizler, bütünleştirir, dönüştürür ve indirger. Python sürümüyle
@@ -55,6 +56,7 @@ KLASOR <- bul_klasor()
 VERI <- file.path(KLASOR, "veri")
 CIKTI <- file.path(KLASOR, "ciktilar", "r")
 dir.create(CIKTI, recursive = TRUE, showWarnings = FALSE)
+cat("Surum: v2 | Tarih: 2026-12-21 21:42:59 UTC+3\n")
 
 # "Bugün" yerine sabit bir tarih: betik hangi gün çalışırsa çalışsın aynı sonucu üretir
 # (tekrar üretilebilirlik / reproducibility).
@@ -711,7 +713,7 @@ alt_baslik("6.4 Ayrıklaştırma: yaşı aralıklara bölme")
 df <- df |> mutate(
   yas_esit_genislik = cut(yas, breaks = 4),                       # min-maks arası 4 eşit uzunlukta aralık
   yas_esit_frekans = cut(yas, breaks = quantile(yas, probs = seq(0, 1, 0.25)),
-                         include.lowest = TRUE),                  # çeyrekliklerde böl: kovalarda benzer sayı
+                         include.lowest = TRUE),                  # çeyrekliklerde böl: bölmelerde benzer sayı
   # Alan bilgisiyle: aralıklar (17, 29] biçimindedir (sol açık, sağ kapalı); 18'in "Genç"e
   # girmesi için ilk sınır 17.
   yas_grubu =cut(yas, breaks = c(17, 29, 49, 100), labels = c("Genç", "Orta yaş", "Olgun"))
@@ -722,19 +724,19 @@ for (s in c("yas_esit_genislik", "yas_esit_frekans", "yas_grubu")) {
   cat("\n")
 }
 medyan_yas <- median(df$yas)
-cat(sprintf("Eşit frekansta kovalar tam eşit değil: %d müşterinin yaşı tam %.0f (çoğu medyanla doldurulanlar); aynı değer iki kovaya bölünemez.\n",
+cat(sprintf("Eşit frekansta bölmeler tam eşit değil: %d müşterinin yaşı tam %.0f (çoğu medyanla doldurulanlar); aynı değer iki bölmeye ayrılamaz.\n",
             sum(df$yas == medyan_yas), medyan_yas))
 
-kova_grafik <- function(s, baslik_metni, renk) {
+bolme_grafik <- function(s, baslik_metni, renk) {
   ggplot(as.data.frame(table(df[[s]])), aes(Var1, Freq)) +
     geom_col(fill = renk, width = 0.7) +
     geom_text(aes(label = Freq), vjust = -0.4, size = 3.5) +
     labs(title = baslik_metni, x = "Yaş aralığı", y = "Müşteri sayısı") +
     theme(panel.grid.major.x = element_blank())
 }
-kaydet(kova_grafik("yas_esit_genislik", "Eşit genişlik: aralıklar aynı boyda", MAVI) +
-         kova_grafik("yas_esit_frekans", "Eşit frekans: kovalarda benzer sayıda kayıt", YESIL) +
-         plot_layout(axes = "collect") + ana_baslik("Ayrıklaştırma: yaş niteliğini 4 kovaya bölme"),
+kaydet(bolme_grafik("yas_esit_genislik", "Eşit genişlik: aralıklar aynı boyda", MAVI) +
+         bolme_grafik("yas_esit_frekans", "Eşit frekans: bölmelerde benzer sayıda kayıt", YESIL) +
+         plot_layout(axes = "collect") + ana_baslik("Ayrıklaştırma: yaş niteliğini 4 bölmeye ayırma"),
        "09_ayriklastirma.png", 13, 4.4)
 
 alt_baslik("6.5 Kategorik nitelikleri kodlama")

@@ -1,5 +1,7 @@
 """Veri Ön İşleme Uygulaması — Python (pandas) sürümü.
 
+Surum: v2 | Tarih: 2026-12-21 21:42:59 UTC+3
+
 Kirli bir müşteri veri setini ve ikinci bir kaynaktan gelen sipariş verisini
 uçtan uca temizler, bütünleştirir, dönüştürür ve indirger. Her adım konsola
 ne yaptığını ve sonucunu yazar; grafikler ../ciktilar/python/ klasörüne
@@ -49,6 +51,7 @@ KLASOR = Path(__file__).resolve().parent.parent
 VERI = KLASOR / "veri"
 CIKTI = KLASOR / "ciktilar" / "python"
 CIKTI.mkdir(parents=True, exist_ok=True)
+print("Surum: v2 | Tarih: 2026-12-21 21:42:59 UTC+3")
 
 # "Bugün" yerine sabit bir tarih: betik hangi gün çalışırsa çalışsın aynı sonucu üretir
 # (tekrar üretilebilirlik / reproducibility).
@@ -729,19 +732,19 @@ kaydet(fig, "08_olcekleme.png")
 
 alt_baslik("6.4 Ayrıklaştırma: yaşı aralıklara bölme")
 df["yas_esit_genislik"] = pd.cut(df["yas"], bins=4)        # min-maks arası 4 eşit uzunlukta aralık
-df["yas_esit_frekans"] = pd.qcut(df["yas"], q=4)           # çeyrekliklerde böl: kovalarda benzer sayı
+df["yas_esit_frekans"] = pd.qcut(df["yas"], q=4)           # çeyrekliklerde böl: bölmelerde benzer sayı
 # Alan bilgisiyle: aralıklar (17, 29] biçimindedir (sol açık, sağ kapalı); 18'in "Genç"e
 # girmesi için ilk sınır 17.
 df["yas_grubu"] =pd.cut(df["yas"], bins=[17, 29, 49, 100], labels=["Genç", "Orta yaş", "Olgun"])
 for s in ["yas_esit_genislik", "yas_esit_frekans", "yas_grubu"]:
     print(f"{s}:\n{df[s].value_counts(sort=False).to_string()}\n")
 medyan_yas = df["yas"].median()
-print(f"Eşit frekansta kovalar tam eşit değil: {(df['yas'] == medyan_yas).sum()} müşterinin yaşı tam "
-      f"{medyan_yas:.0f} (çoğu medyanla doldurulanlar); aynı değer iki kovaya bölünemez.")
+print(f"Eşit frekansta bölmeler tam eşit değil: {(df['yas'] == medyan_yas).sum()} müşterinin yaşı tam "
+      f"{medyan_yas:.0f} (çoğu medyanla doldurulanlar); aynı değer iki bölmeye ayrılamaz.")
 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 4.2), sharey=True)
 for ax, s, ad, renk in [(ax1, "yas_esit_genislik", "Eşit genişlik: aralıklar aynı boyda", MAVI),
-                        (ax2, "yas_esit_frekans", "Eşit frekans: kovalarda benzer sayıda kayıt", YESIL)]:
+                        (ax2, "yas_esit_frekans", "Eşit frekans: bölmelerde benzer sayıda kayıt", YESIL)]:
     sayim = df[s].value_counts(sort=False)
     ax.bar(range(len(sayim)), sayim.values, color=renk, width=0.7)
     ax.set_xticks(range(len(sayim)), [f"({a.left:.1f}, {a.right:.1f}]" for a in sayim.index], fontsize=9)
@@ -751,7 +754,7 @@ for ax, s, ad, renk in [(ax1, "yas_esit_genislik", "Eşit genişlik: aralıklar 
     ax.set_xlabel("Yaş aralığı")
     ax.grid(axis="x", visible=False)
 ax1.set_ylabel("Müşteri sayısı")
-fig.suptitle("Ayrıklaştırma: yaş niteliğini 4 kovaya bölme", fontsize=14, fontweight="bold", y=1.02)
+fig.suptitle("Ayrıklaştırma: yaş niteliğini 4 bölmeye ayırma", fontsize=14, fontweight="bold", y=1.02)
 kaydet(fig, "09_ayriklastirma.png")
 
 alt_baslik("6.5 Kategorik nitelikleri kodlama")
