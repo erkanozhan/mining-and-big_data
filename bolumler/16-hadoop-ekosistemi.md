@@ -47,7 +47,7 @@ HBase, kullanıcı profilleri, sensör zaman serileri veya mesajlaşma kayıtlar
 ## 16.6 Tamamlayıcı Araçlar: ZooKeeper, Sqoop ve Flume
 
 * **ZooKeeper:** Dağıtık sistemlerde koordinasyonu sağlar. Hangi sunucunun ayakta olduğu, hangisinin lider olduğu ve ortak yapılandırma bilgilerinin nerede tutulduğu gibi soruların cevabı ZooKeeper'dadır. Bir trafik polisine benzetilebilir.
-* **Sqoop:** İlişkisel veritabanları (MySQL, Oracle vb.) ile Hadoop arasında toplu veri aktarımı sağlar. Proje 2021'de Apache bünyesinde emekliye ayrılmıştır; bugün aynı iş çoğunlukla Spark'ın JDBC bağlantısıyla yapılır.
+* **Sqoop:** İlişkisel veritabanları (MySQL, Oracle vb.) ile Hadoop arasında toplu veri aktarımı sağlar. Projenin geliştirilmesi 2021'de Apache bünyesinde durdurulmuştur; bugün aynı iş çoğunlukla Spark'ın JDBC bağlantısıyla yapılır.
 * **Flume:** Log dosyaları gibi sürekli üretilen verileri toplayıp HDFS'e aktarmak için tasarlanmıştır. Günümüzde bu alanda Apache Kafka da yaygın olarak kullanılır (Bölüm 12.6).
 
 ## 16.7 Bileşenler Nasıl Birlikte Çalışır?

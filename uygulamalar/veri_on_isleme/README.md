@@ -900,7 +900,7 @@ Varyansın %90'ı için 5 bileşen gerekiyor (6 nitelik -> 5 bileşen).
 
 ![PCA](ciktilar/python/10_pca.png)
 
-**Dürüst bir sonuç.** Ders notundaki örnekte (Bölüm 4.4) PC1 tek başına varyansın %94.7'sini açıklıyordu; burada yalnızca %29.6'sını açıklıyor. Nedeni şu: Ders notundaki iki nitelik güçlü biçimde korelasyonluydu; buradaki niteliklerin çoğu ise birbirinden neredeyse bağımsız (Adım 3.5'teki korelasyon matrisine bakın). PCA, **gereksiz tekrar** içeren veride boyutu çok azaltır. Nitelikler zaten farklı bilgiler taşıyorsa sıkıştırılacak pek bir şey yoktur. PC1'in yüklerine bakınca onun büyük ölçüde `siparis_sayisi` ve `log_harcama` niteliklerinden oluştuğu görülür. Bunlar verideki tek güçlü korelasyonlu çifttir (r = 0.83).
+**Beklenmedik ama öğretici bir sonuç.** Ders notundaki örnekte (Bölüm 4.4) PC1 tek başına varyansın %94.7'sini açıklıyordu; burada yalnızca %29.6'sını açıklıyor. Nedeni şu: Ders notundaki iki nitelik güçlü biçimde korelasyonluydu; buradaki niteliklerin çoğu ise birbirinden neredeyse bağımsız (Adım 3.5'teki korelasyon matrisine bakın). PCA, **gereksiz tekrar** içeren veride boyutu çok azaltır. Nitelikler zaten farklı bilgiler taşıyorsa sıkıştırılacak pek bir şey yoktur. PC1'in yüklerine bakınca onun büyük ölçüde `siparis_sayisi` ve `log_harcama` niteliklerinden oluştuğu görülür. Bunlar verideki tek güçlü korelasyonlu çifttir (r = 0.83).
 
 > R'da PC1 yüklerinin işaretleri Python'dakinin tersi çıkar (ör. Python 0.652, R −0.652). Bu bir hata değildir: Bir özvektör ile onun −1 katı aynı yönü (aynı doğruyu) tanımlar. Açıklanan varyans oranları iki dilde birebir aynıdır.
 

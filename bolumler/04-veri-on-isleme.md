@@ -26,7 +26,7 @@ Gerçek dünya verisi kirlidir. Han ve arkadaşları veri kalitesini belirleyen 
 
 **Gürültüyü azaltma:**
 
-* **Kovalama (binning):** Değerler sıralanıp eşit frekanslı kovalara bölünür. Her kovadaki değerler kova ortalaması, medyanı veya sınırlarıyla değiştirilerek yumuşatılır.
+* **Kutulama (binning):** Değerler sıralanıp eşit frekanslı kutulara bölünür. Her kutudaki değerler kutu ortalaması, medyanı veya sınırlarıyla değiştirilerek yumuşatılır.
 * **Regresyon:** Veriye bir fonksiyon uydurup değerleri bu fonksiyonla düzeltmek.
 * **Aykırı değer analizi:** Kümeleme veya istatistiksel yöntemlerle aykırı değerleri tespit edip incelemek (bkz. Bölüm 10).
 

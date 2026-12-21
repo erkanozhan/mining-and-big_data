@@ -389,7 +389,7 @@
     <rect x="176.0" y="75.0" width="16.0" height="13.0" fill="#fde68a" stroke="#d97706" stroke-width="1" class="cell"/>
     <rect x="176.0" y="88.0" width="16.0" height="13.0" fill="#fde68a" stroke="#d97706" stroke-width="1" class="cell"/>
     <text x="186" y="116" text-anchor="middle" font-size="13" fill="#4b5563">alt küp</text>
-    <text x="252" y="34" class="opT">Zarlama (Dice)</text>
+    <text x="252" y="34" class="opT">Alt küp seçme (Dice)</text>
     <text x="252" y="57" class="opD">Birden çok boyutta alt küme seçilir</text>
     <text x="252" y="84" font-size="13" font-weight="bold" fill="#b45309">ÖRNEK</text>
     <text x="306" y="84" class="opE">Zaman ∈ {Ç1, Ç2} ve</text>

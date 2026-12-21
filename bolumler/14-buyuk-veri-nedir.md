@@ -40,7 +40,7 @@ Betimleyici analitik en temel türdür; yönlendirici analitik ise yalnızca ne 
 Bir veri setinin büyük veri sayılması için genellikle İngilizce adları "V" harfiyle başlayan beş özelliğe sahip olması beklenir:
 
 1. **Hacim (Volume):** Verinin miktarı terabaytlar, hatta petabaytlar düzeyindedir. Sosyal medya platformlarına her gün yüz milyonlarca fotoğraf ve video yüklenir.
-2. **Hız (Velocity):** Verinin üretilme ve işlenmesi gereken hız. Bir yangın hortumundan akan su gibi düşünülebilir: borsadaki anlık işlemler, bir uçak motorundan gelen sensör verileri, sosyal medyada saniyede paylaşılan binlerce ileti.
+2. **Hız (Velocity):** Verinin üretilme ve işlenmesi gereken hız. Kesintisiz ve yüksek hızlı bir akış olarak düşünülebilir: borsadaki anlık işlemler, bir uçak motorundan gelen sensör verileri, sosyal medyada saniyede paylaşılan binlerce ileti.
 3. **Çeşitlilik (Variety):** Verinin farklı tür ve biçimlerde olması. Düzenli tablolar (**yapılandırılmış** veri), XML ve JSON dosyaları (**yarı yapılandırılmış** veri) ve metinler, e-postalar, görüntüler, ses kayıtları (**yapılandırılmamış** veri) bir arada bulunur.
 4. **Doğruluk (Veracity):** Verinin kalitesi ve güvenilirliği. Veri eksik, hatalı veya tutarsız olabilir; analizden önce temizlenmesi gerekir (Bölüm 4).
 5. **Değer (Value):** En önemli özelliktir. İşlenen veri bir fayda sağlamıyor, bir sorunu çözmüyor veya bir karara yardımcı olmuyorsa, onu toplamanın ve işlemenin anlamı yoktur.

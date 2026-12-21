@@ -40,7 +40,7 @@ python scripts/sekil_uret.py
 ## Yazım kuralları
 
 * Notlar resmî (kitap dili) Türkçe ile yazılmıştır. Terimlerin İngilizce karşılığı, Latince kökenli sözcüklerde Latince kökeni, ilk geçtikleri yerde parantez içinde verilir.
-* Karmaşıklık matrisinin hücreleri **Gerçek Pozitif (TP), Sahte Pozitif (FP), Gerçek Negatif (TN), Sahte Negatif (FN)** olarak adlandırılır.
+* Karışıklık matrisinin hücreleri **Gerçek Pozitif (TP), Sahte Pozitif (FP), Gerçek Negatif (TN), Sahte Negatif (FN)** olarak adlandırılır.
 * Ondalık ayırıcı olarak, kod çıktılarıyla uyumlu olması için **nokta** kullanılır (ör. 0.940, 33.2 sn).
 
 ## Terimler sözlüğü
@@ -51,7 +51,7 @@ python scripts/sekil_uret.py
 | öğe kümesi | itemset | Bölüm 6.1 |
 | destek / güven | support / confidence | Bölüm 6.1 |
 | aşırı öğrenme / eksik öğrenme | overfitting / underfitting | Bölüm 8.4 |
-| karmaşıklık matrisi | confusion matrix | Bölüm 8.2 |
+| karışıklık matrisi | confusion matrix | Bölüm 8.2 |
 | Gerçek / Sahte Pozitif | True / False Positive | Bölüm 8.2 |
 | kesinlik / duyarlılık / özgüllük | precision / recall / specificity | Bölüm 8.2 |
 | kümeleme / küme merkezi | clustering / centroid | Bölüm 9 |

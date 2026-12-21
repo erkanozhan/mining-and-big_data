@@ -16,11 +16,11 @@ Bir model kurduk. Peki ne kadar iyi? Bu sorunun cevabı göründüğünden zordu
 * **Birini dışarıda bırak (leave-one-out):** k = n. Çok küçük veri setlerinde kullanılır, büyük veride çok pahalıdır.
 * **Model seçimi için üçlü bölme:** Hiperparametre ayarlanacaksa veri *eğitim / doğrulama / test* olarak üçe bölünür. Test kümesi yalnızca **en sonda, bir kez** kullanılır. Aksi hâlde test kümesine de "aşırı uyum" sağlanmış olur.
 
-## 8.2 Karmaşıklık Matrisi ve Temel Metrikler
+## 8.2 Karışıklık Matrisi ve Temel Metrikler
 
-İkili sınıflandırmada modelin tüm tahminleri dört kutuya ayrılabilir. Bu tabloya **karmaşıklık matrisi (confusion matrix)** denir:
+İkili sınıflandırmada modelin tüm tahminleri dört kutuya ayrılabilir. Bu tabloya **karışıklık matrisi (confusion matrix)** denir:
 
-![Karmaşıklık matrisi ve metrikler](../images/vm-karmasiklik-matrisi.svg)
+![Karışıklık matrisi ve metrikler](../images/vm-karmasiklik-matrisi.svg)
 
 Dört kutunun adları şunlardır:
 

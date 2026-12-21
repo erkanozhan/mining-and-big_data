@@ -116,7 +116,7 @@ Pig de Spark gibi **tembel değerlendirme (lazy evaluation)** kullanır: İlk ik
 (102,Fizik,70)
 ```
 
-45 puanlı kayıt süzülmüştür. Pig, özellikle veri temizleme ve dönüştürme (ETL) işlerinde birkaç satırlık betiklerle uzun MapReduce zincirlerinin yerini tutar.
+45 puanlı kayıt elenmiştir. Pig, özellikle veri temizleme ve dönüştürme (ETL) işlerinde birkaç satırlık betiklerle uzun MapReduce zincirlerinin yerini tutar.
 
 ## 20.3 Apache Mahout ile Öneri Sistemi (Gösterim)
 
